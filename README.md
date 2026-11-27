@@ -86,6 +86,83 @@ Connect an external display before turning off the internal panel. In Screen, se
 
 Use Disconnect & restore internal screen before updating or uninstalling. A kept rendering size is intentionally not reset by disconnecting or uninstalling; to reset it, test the stock preset and keep it, or use `adb shell wm size reset`.
 
+## Emergency recovery: restore the stock display
+
+If a preview is still counting down, **do not press Keep**. Wait five seconds and RG Dock should restore the previous setting automatically. To restore a dark internal panel, press either physical volume key, unplug the external display, or use **Screen on** from RG Dock's notification. If the app remains usable, open **Screen**, choose **Restore internal screen**, then use **Connection → Disconnect & restore internal screen**.
+
+If a resolution was kept and is unreliable, Android's `wm size reset` command removes the logical-size override and returns that device to its own native physical resolution. It does not assume 1280×960, so this is also the correct recovery command on an unsupported device.
+
+### Recover from any computer with ADB
+
+1. Download Google's official [Android SDK Platform Tools](https://developer.android.com/tools/releases/platform-tools) for Windows, macOS or Linux and extract the archive.
+2. Open Terminal, PowerShell or Command Prompt in the extracted `platform-tools` folder.
+3. Connect the Android device with a **USB data cable**. USB debugging must already be enabled. Accept the computer's debugging authorization on the device if prompted.
+4. Confirm that ADB can see it:
+
+   ```sh
+   adb devices
+   ```
+
+5. Inspect and reset the logical resolution:
+
+   ```sh
+   adb shell wm size
+   adb shell wm size reset
+   adb shell wm size
+   ```
+
+   The final output should show the physical size without an `Override size` line.
+
+6. Reboot if the display does not redraw correctly or the internal panel is still dark:
+
+   ```sh
+   adb reboot
+   ```
+
+On macOS or Linux, use `./adb` instead of `adb` if Platform Tools is not in your `PATH`. In PowerShell, use `.\adb.exe`. If `adb devices` reports `unauthorized`, unlock the device and accept its authorization prompt. A monitor, USB mouse, or dock can help reach that prompt when the internal picture is unusable.
+
+> [!NOTE]
+> ADB cannot bypass Android's authorization prompt. If no display works and the computer was never authorized, use a previously authorized computer or reconnect a working external monitor—through a USB-C dock that carries video and USB data if necessary—so the prompt can be accepted. A normal reboot can restore temporary panel power/brightness state, but a kept `wm size` override normally survives reboot and still requires the reset command.
+
+If more than one Android device is listed, target the affected one explicitly using the serial shown by `adb devices`:
+
+```sh
+adb -s SERIAL shell wm size reset
+adb -s SERIAL reboot
+```
+
+### Recover over Wireless debugging
+
+Wireless ADB is useful when the USB-C port must remain connected to a monitor. The computer and Android device must be on the same local network, and that computer must already be authorized. Use the current address and connection port shown on Android's **Wireless debugging** page:
+
+```sh
+adb connect IP_ADDRESS:CONNECTION_PORT
+adb -s IP_ADDRESS:CONNECTION_PORT shell wm size reset
+adb -s IP_ADDRESS:CONNECTION_PORT shell wm size
+```
+
+The connection port is not the pairing port. A new computer must first be authorized from **Wireless debugging → Pair device with pairing code**:
+
+```sh
+adb pair IP_ADDRESS:PAIRING_PORT
+adb connect IP_ADDRESS:CONNECTION_PORT
+```
+
+Enter Android's six-digit pairing code when requested. If Wireless debugging becomes unreachable, toggle it off and on to obtain a fresh connection port.
+
+### Remove RG Dock and its remaining state
+
+For a complete uninstall, reset the resolution **before** removing the app. The following sequence clears the logical-size override, stops the regular app, uninstalls it and restarts Android so any separate shell helper and temporary panel state are gone:
+
+```sh
+adb shell wm size reset
+adb shell am force-stop dev.rgdock
+adb uninstall dev.rgdock
+adb reboot
+```
+
+RG Dock does not change display density. If density was changed separately with another tool, it can also be returned to the firmware default with `adb shell wm density reset`. Developer options, USB debugging and Wireless debugging are Android settings enabled by the user during setup; disable them manually afterward if they are no longer wanted. Android's Developer options also provides commands to revoke USB debugging authorizations and forget Wireless debugging pairings.
+
 ## Compatibility and limitations
 
 | Item | Status |
