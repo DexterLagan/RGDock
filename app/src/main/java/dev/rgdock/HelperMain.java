@@ -7,6 +7,8 @@ import org.json.JSONObject;
 import java.io.*;
 import java.net.*;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.util.UUID;
 import java.util.concurrent.*;
@@ -16,6 +18,7 @@ public final class HelperMain {
     public static final int PORT = 47732;
     private final String token;
     private final File base;
+    private final File recoveryApk;
     private final PanelControl panels;
     private final ServerSocket server;
     private volatile boolean running = true;
@@ -45,6 +48,14 @@ public final class HelperMain {
         base = new File("/data/local/tmp/rgdock-" + token.substring(0, 16));
         if (!base.exists() && !base.mkdir()) throw new IOException("Cannot create recovery directory");
         android.system.Os.chmod(base.getPath(),0700);
+        String classpath=System.getenv("CLASSPATH");
+        if(classpath==null||!classpath.startsWith("/data/app/")||!new File(classpath).isFile())
+            throw new IllegalStateException("Invalid helper classpath");
+        recoveryApk=new File(base,"recovery.apk");
+        File stagedApk=new File(base,"recovery.apk.tmp");
+        Files.copy(new File(classpath).toPath(),stagedApk.toPath(),StandardCopyOption.REPLACE_EXISTING);
+        Files.move(stagedApk.toPath(),recoveryApk.toPath(),StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);
+        android.system.Os.chmod(recoveryApk.getPath(),0600);
         server = new ServerSocket(); server.setReuseAddress(true);
         server.bind(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), PORT));
         panels = new PanelControl();
@@ -111,9 +122,7 @@ public final class HelperMain {
                 JSONObject state=new JSONObject().put("id",previewId).put("before",before).put("target",target).put("state","pending")
                         .put("deadline",SystemClock.elapsedRealtime()+15000);
                 preview.write(state);
-                String apk=System.getenv("CLASSPATH");
-                if(apk==null||!apk.startsWith("/data/app/"))throw new IllegalStateException("Invalid helper classpath");
-                new ProcessBuilder("sh","-c","CLASSPATH="+Shell.quote(apk)+" nohup app_process /system/bin --nice-name=rgdock-recovery dev.rgdock.HelperMain --recover "+Shell.quote(dir.getPath())+" > "+Shell.quote(new File(dir,"recovery.log").getPath())+" 2>&1 < /dev/null &").start().waitFor();
+                new ProcessBuilder("sh","-c","CLASSPATH="+Shell.quote(recoveryApk.getPath())+" nohup app_process /system/bin --nice-name=rgdock-recovery dev.rgdock.HelperMain --recover "+Shell.quote(dir.getPath())+" > "+Shell.quote(new File(dir,"recovery.log").getPath())+" 2>&1 < /dev/null &").start().waitFor();
                 long waitUntil=SystemClock.elapsedRealtime()+2500;
                 while(!new File(dir,"ready").exists()&&SystemClock.elapsedRealtime()<waitUntil)Thread.sleep(25);
                 if(!new File(dir,"ready").exists()){preview.revert();throw new IllegalStateException("Rollback could not be armed; no resolution was changed");}
@@ -146,7 +155,7 @@ public final class HelperMain {
         }
     }
     private synchronized JSONObject status() throws Exception {
-        JSONObject s=new JSONObject().put("pid",Process.myPid()).put("version",BuildConfig.HELPER_VERSION).put("size",Shell.run("wm","size")).put("screen",panels.state())
+        JSONObject s=new JSONObject().put("pid",Process.myPid()).put("version",BuildConfig.HELPER_VERSION).put("recoveryReady",recoveryApk.isFile()).put("size",Shell.run("wm","size")).put("screen",panels.state())
                 .put("external",panels.externalPresent());
         if(preview!=null) {
             JSONObject p=preview.locked(preview::read);

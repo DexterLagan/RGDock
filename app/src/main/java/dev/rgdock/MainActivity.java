@@ -238,7 +238,7 @@ public final class MainActivity extends Activity {
     }
     private void refresh(boolean notify){
         if(session.busy||previewDialog!=null)return;
-        session.jobs.execute(()->{try{session.status=session.bridge.request("status");if(session.message.equals("Connect once to enable display controls."))session.message="Connected. Display controls are ready.";}catch(Exception e){session.status=null;}ui.post(()->{
+        session.jobs.execute(()->{try{session.refreshStatus();if(session.message.equals("Connect once to enable display controls."))session.message="Connected. Display controls are ready.";}catch(Exception e){session.status=null;session.message=e.getMessage();}ui.post(()->{
             if(isFinishing()||isDestroyed())return;
             if(connectionChip!=null){connectionChip.setText(session.status==null?"○  Setup needed":"●  Connected");connectionChip.setTextColor(session.status==null?ORANGE:MINT);}
             if(currentSize!=null)currentSize.setText(currentSizeLabel());if(signalText!=null)signalText.setText(signals());

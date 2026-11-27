@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.2-alpha — 2026-11-27
+
+### Fixed
+
+- Resolution previews keep a private, stable copy of the recovery code instead of depending on Android's replaceable `/data/app` installation path.
+- An app update or reinstall can no longer leave a seemingly connected helper whose rollback process cannot start.
+- RG Dock now detects outdated helpers during refresh, heartbeat, and display actions, safely shuts them down, and asks for one reconnect.
+- Helper recovery retries one fresh local ADB connection if the vendor daemon drops a previously connected transport between its status check and helper startup.
+
 ## 0.1.1-alpha — 2026-11-27
 
 ### Fixed

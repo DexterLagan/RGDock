@@ -21,7 +21,7 @@ public final class DockService extends Service {
         heartbeat=Executors.newSingleThreadScheduledExecutor();
         heartbeat.scheduleWithFixedDelay(()->{
             try{
-                Session s=Session.get(this);s.status=s.bridge.request("heartbeat");
+                Session s=Session.get(this);s.heartbeat();
                 boolean off=!s.status.optString("screen","on").equals("on");
                 if(off&&!wake.isHeld())wake.acquire(35000);else if(off)wake.acquire(35000);else if(wake.isHeld())wake.release();
             }catch(Exception e){Session.get(this).status=null;if(wake.isHeld())wake.release();}

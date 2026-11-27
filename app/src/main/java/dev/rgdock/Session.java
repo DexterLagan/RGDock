@@ -43,12 +43,24 @@ final class Session {
     void connect(int port)throws Exception{
         if(!supported())throw new IllegalStateException("This alpha is restricted to RG477M / Android 14 / V1.32.");
         if(pairing.get())throw new IllegalStateException("Pairing is still finishing. Wait up to 12 seconds, then try Connect again.");
-        try{
-            status=bridge.request("status");
-            if(!BuildConfig.HELPER_VERSION.equals(status.optString("version"))){try{bridge.request("shutdown");}catch(Exception ignored){}throw new IllegalStateException("Replacing an older display helper");}
-        }catch(Exception ignored){adb().connectLocal(port);adb().startHelper(context,bridge);status=bridge.request("status");}
+        try{accept(bridge.request("status"));}
+        catch(Exception ignored){
+            EmbeddedAdb local=adb();local.connectLocal(port);
+            try{local.startHelper(context,bridge);}
+            catch(Exception first){if(local.isConnected())throw first;local.reconnectLocal(port);local.startHelper(context,bridge);}
+            accept(bridge.request("status"));
+        }
         message="Connected. Display controls are ready.";startService(false);
     }
-    JSONObject call(String op)throws Exception{status=bridge.request(op);return status;}
-    JSONObject call(JSONObject r)throws Exception{status=bridge.request(r);return status;}
+    JSONObject refreshStatus()throws Exception{return accept(bridge.request("status"));}
+    JSONObject heartbeat()throws Exception{return accept(bridge.request("heartbeat"));}
+    JSONObject call(String op)throws Exception{return accept(bridge.request(op));}
+    JSONObject call(JSONObject r)throws Exception{return accept(bridge.request(r));}
+    private JSONObject accept(JSONObject next)throws Exception{
+        if(!BuildConfig.HELPER_VERSION.equals(next.optString("version"))||!next.optBoolean("recoveryReady")){
+            status=null;message="RG Dock was updated. Reconnect once to update the display helper.";try{bridge.request("shutdown");}catch(Exception ignored){}
+            throw new IllegalStateException("The display helper is outdated. Reconnect once to update it.");
+        }
+        status=next;return next;
+    }
 }

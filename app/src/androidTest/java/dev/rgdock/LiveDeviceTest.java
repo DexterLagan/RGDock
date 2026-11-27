@@ -35,6 +35,6 @@ public class LiveDeviceTest {
         int helperPid=preview.getInt("pid");assertTrue(helperPid>1);shell("kill -9 "+helperPid);
         Thread.sleep(6500);
         assertEquals("Separate watchdog must recover after SIGKILL of primary helper",baseline,SafetyPolicy.overrideFrom(shell("wm size")));
-        s.adb().startHelper(c,bridge);assertEquals(baseline,SafetyPolicy.overrideFrom(bridge.request("status").getString("size")));
+        s.connect(Integer.parseInt(port));assertEquals(baseline,SafetyPolicy.overrideFrom(s.status.getString("size")));
     }
 }

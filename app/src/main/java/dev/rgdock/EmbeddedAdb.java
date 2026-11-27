@@ -45,6 +45,11 @@ final class EmbeddedAdb extends AbsAdbConnectionManager {
         if(port<1||port>65535)throw new IllegalArgumentException("Enter the connection port shown in Wireless debugging");
         if(!isConnected()&&!connect("127.0.0.1",port))throw new IOException("Could not connect. Enable Wireless debugging and check the connection port.");
     }
+    void reconnectLocal(int port) throws Exception {
+        if(port<1||port>65535)throw new IllegalArgumentException("Enter the connection port shown in Wireless debugging");
+        try{disconnect();}catch(Exception ignored){}
+        if(!connect("127.0.0.1",port))throw new IOException("Could not reconnect. Enable Wireless debugging and check the connection port.");
+    }
     void pairLocal(int port,String code) throws Exception {
         if(port<1||port>65535||!code.matches("[0-9]{6}"))throw new IllegalArgumentException("Enter the pairing port and six-digit code");
         PairingConnectionCtx pairing=new PairingConnectionCtx("127.0.0.1",port,code.getBytes(StandardCharsets.UTF_8),key,cert,getDeviceName());
