@@ -1,6 +1,6 @@
 # RG Dock
 
-[![Release](https://img.shields.io/github/v/release/DexterLagan/RGDock?include_prereleases&label=download)](https://github.com/DexterLagan/RGDock/releases/latest)
+[![Release](https://img.shields.io/github/v/release/DexterLagan/RGDock?include_prereleases&label=download)](https://github.com/DexterLagan/RGDock/releases)
 [![Android 14](https://img.shields.io/badge/Android-14-3DDC84?logo=android&logoColor=white)](#compatibility)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
@@ -54,7 +54,7 @@ The app lists physical output modes reported by Android. **4K60 is only a suppor
 
 ## Download and install
 
-Download `RG-Dock-0.1.0-alpha.apk` from the [latest GitHub Release](https://github.com/DexterLagan/RGDock/releases/latest). On the RG477M, allow installation from the app you used to open the APK, then launch **RG Dock**.
+Download `RG-Dock-0.1.0-alpha.apk` from the [GitHub Releases page](https://github.com/DexterLagan/RGDock/releases). On the RG477M, allow installation from the app you used to open the APK, then launch **RG Dock**.
 
 Android may warn that this is an unknown app because the APK is distributed directly rather than through Google Play. Verify the SHA-256 value shown in the release notes before installing.
 
