@@ -61,21 +61,22 @@ public final class MainActivity extends Activity {
         b.setBackground(shape(primary?MINT:Color.rgb(41,54,48),12));b.setPadding(d(16),d(8),d(16),d(8));b.setMinHeight(d(44));b.setMinimumHeight(d(44));
         b.setOnClickListener(v->action.run());return b;
     }
-    private void addButton(LinearLayout p,String label,boolean primary,Runnable action){Button b=button(label,primary,action);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,d(48));lp.topMargin=d(10);p.addView(b,lp);}
+    private void addButton(LinearLayout p,String label,boolean primary,Runnable action){Button b=button(label,primary,action);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=d(10);p.addView(b,lp);}
     private LinearLayout card(LinearLayout parent){LinearLayout c=column();c.setPadding(d(22),d(20),d(22),d(20));GradientDrawable bg=shape(CARD,20);bg.setStroke(d(1),BORDER);c.setBackground(bg);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=d(16);parent.addView(c,lp);return c;}
     private EditText number(String hint,String value){EditText e=new EditText(this);e.setSingleLine(true);e.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);e.setHint(hint);e.setText(value);e.setTextColor(INK);e.setHintTextColor(MUTED);e.setTextSize(20);e.setPadding(d(14),d(10),d(14),d(10));e.setBackground(shape(BG,10));e.setSelectAllOnFocus(true);return e;}
-    private void labeledField(LinearLayout p,String label,EditText field){p.addView(text(label,12,MUTED));gap(p,7);p.addView(field,new LinearLayout.LayoutParams(-1,d(50)));gap(p,10);}
+    private void labeledField(LinearLayout p,String label,EditText field){p.addView(text(label,12,MUTED));gap(p,7);p.addView(field,new LinearLayout.LayoutParams(-1,-2));gap(p,10);}
     private void render(){
         root=column();root.setBackgroundColor(BG);root.setPadding(d(20),d(12),d(20),d(12));setContentView(root);
         LinearLayout header=row();TextView brand=title("RG Dock",25);header.addView(brand);TextView tag=text("  /  DISPLAY COMPANION",10,MUTED);tag.setLetterSpacing(.1f);header.addView(tag,new LinearLayout.LayoutParams(0,-2,1));
         connectionChip=text(session.status==null?"○  Setup needed":"●  Connected",12,session.status==null?ORANGE:MINT);connectionChip.setPadding(d(12),d(8),d(12),d(8));connectionChip.setBackground(shape(CARD,20));header.addView(connectionChip);root.addView(header);gap(root,20);
         LinearLayout body=row();body.setGravity(Gravity.TOP);root.addView(body,new LinearLayout.LayoutParams(-1,0,1));
-        LinearLayout nav=column();nav.setPadding(0,d(10),d(20),0);body.addView(nav,new LinearLayout.LayoutParams(d(146),-1));
+        TextView navProbe=text("Connection",14,INK);int navWidth=Math.max(d(146),(int)Math.ceil(navProbe.getPaint().measureText("Connection"))+d(60));
+        LinearLayout nav=column();nav.setPadding(0,d(10),d(20),0);body.addView(nav,new LinearLayout.LayoutParams(navWidth,-1));
         for(String label:new String[]{"Display","Screen","Connection","About"}){
             Button n=button(label,false,()->{page=label;render();});n.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);if(page.equals(label)){n.setTextColor(MINT);n.setBackground(shape(Color.rgb(35,54,43),12));}
-            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,d(48));lp.bottomMargin=d(8);nav.addView(n,lp);
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=d(8);nav.addView(n,lp);
         }
-        View spacer=new View(this);nav.addView(spacer,new LinearLayout.LayoutParams(1,0,1));note(nav,"RG477M\nAndroid 14 · V1.32\n\n0.1.0 alpha");
+        View spacer=new View(this);nav.addView(spacer,new LinearLayout.LayoutParams(1,0,1));note(nav,"RG477M\nAndroid 14 · V1.32\n\n"+BuildConfig.VERSION_NAME.replace('-', ' '));
         ScrollView scroll=new ScrollView(this);scroll.setClipToPadding(false);scroll.setFillViewport(true);body.addView(scroll,new LinearLayout.LayoutParams(0,-1,1));content=column();content.setPadding(0,0,d(3),d(16));scroll.addView(content);
         if(!session.supported()){LinearLayout c=card(content);c.addView(title("This build is device-specific",18));note(c,"Controls are disabled. Detected "+Build.MODEL+" / Android "+Build.VERSION.RELEASE+" / "+Build.DISPLAY+". Supported: RG477M, Android 14, stock V1.32.");}
         switch(page){case "Display":displayPage();break;case "Screen":screenPage();break;case "Connection":connectionPage();break;default:aboutPage();}
@@ -92,7 +93,8 @@ public final class MainActivity extends Activity {
             for(int col=0;col<3;col++){
                 final int i=line*3+col;
                 Button b=button(names[i]+"\n"+presets[i][0]+" × "+presets[i][1],false,()->{selectedW=presets[i][0];selectedH=presets[i][1];widthField.setText(""+selectedW);heightField.setText(""+selectedH);});b.setTextSize(13);b.setContentDescription(names[i]+" rendering preset "+presets[i][0]+" by "+presets[i][1]);
-                LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,d(66),1);if(col<2)lp.rightMargin=d(8);options.addView(b,lp);
+                int presetHeight=d(66)+(int)(d(30)*Math.max(0,getResources().getConfiguration().fontScale-1));
+                LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,presetHeight,1);if(col<2)lp.rightMargin=d(8);options.addView(b,lp);
             }
             c.addView(options);gap(c,8);
         }
@@ -140,7 +142,18 @@ public final class MainActivity extends Activity {
     }
     private void connectionPage(){
         heading("ONE APP. NO SHIZUKU.","Your local connection.","Authorize RG Dock through Android’s Wireless debugging. No root or computer required.");
-        LinearLayout c=card(content);messageText=text(session.message,15,session.status==null?ORANGE:MINT);c.addView(messageText);gap(c,10);
+        LinearLayout c=card(content);
+        if(session.status!=null){
+            c.addView(title("Connected and ready",24));gap(c,8);
+            note(c,"The local display helper is active. Android canvas: "+currentSizeLabel().replace("  /  Android canvas","")+". Resolution and screen controls are ready to use.");
+            gap(c,8);TextView active=text("●  ACTIVE LOCAL SESSION",12,MINT);active.setLetterSpacing(.08f);c.addView(active);
+            addButton(c,"Refresh connection status",false,()->refresh(true));
+            LinearLayout manage=card(content);manage.addView(title("Manage connection",18));gap(manage,8);
+            note(manage,"Pairing controls are hidden because this handheld is already connected. Disconnect only when updating, uninstalling, or troubleshooting.");
+            addButton(manage,"Disconnect & restore internal screen",false,()->task("Disconnecting…",()->{try{session.bridge.request("shutdown");}catch(Exception ignored){}session.status=null;stopService(new Intent(this,DockService.class));session.message="Disconnected. Kept resolution is unchanged.";return null;},r->render()));
+            return;
+        }
+        messageText=text(session.message,15,ORANGE);c.addView(messageText);gap(c,10);
         addButton(c,"Open setup guide",false,()->showGuide(false));
         addButton(c,"Begin pairing · show code notification",true,()->{
             if(!session.supported()){error("This alpha supports RG477M / Android 14 / V1.32 only.");return;}
@@ -169,7 +182,7 @@ public final class MainActivity extends Activity {
     private String portText(int p){return p==0?"":String.valueOf(p);}
     private int parsePort(EditText e){try{int p=Integer.parseInt(e.getText().toString());if(p<1||p>65535)throw new Exception();return p;}catch(Exception ex){error("Enter a valid port from the Wireless debugging screen.");return 0;}}
     private void aboutPage(){
-        heading("BUILT FOR YOUR HANDHELD","Dock. Adjust. Play.","RG Dock · 0.1.0 alpha");
+        heading("BUILT FOR YOUR HANDHELD","Dock. Adjust. Play.","RG Dock · "+BuildConfig.VERSION_NAME.replace('-', ' '));
         LinearLayout c=card(content);c.addView(title("Supported configuration",19));gap(c,10);note(c,"Anbernic RG477M\nStock V1.32 firmware · Android 14\nARM64\n\nThis is a development alpha. The controls remain disabled on other devices or firmware. Validate on a charged handheld before sharing broadly.");
         LinearLayout s=card(content);s.addView(title("What the five-second preview protects",19));gap(s,10);note(s,"A separate helper process restores the previous rendering size unless you confirm Keep. Closing the app does not cancel recovery. Input is limited to 480–3840 pixels per side, at most 8.3 megapixels.\n\nNo app can guarantee recovery if the entire OS crashes or firmware ignores commands. RG Dock changes Android’s logical canvas; it does not overclock a monitor or send custom hardware timings.");
         LinearLayout p=card(content);p.addView(title("After reboot",19));gap(p,10);note(p,"Your kept rendering resolution remains saved. To use screen controls or change resolution again, enable Wireless debugging, open Connection, and connect. Pairing usually only needs to be completed once.\n\nThe display helper runs locally under your ADB authorization. It accepts only RG Dock’s fixed display operations with a private session token.");

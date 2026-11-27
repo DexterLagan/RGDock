@@ -1,4 +1,4 @@
-# RG Dock 0.1.0-alpha validation
+# RG Dock 0.1.1-alpha validation
 
 Validated on 27 November 2026 against an Anbernic RG477M running stock V1.32 firmware (Android 14).
 
@@ -7,9 +7,11 @@ Validated on 27 November 2026 against an Anbernic RG477M running stock V1.32 fir
 - Signed release build: successful.
 - Android Lint release analysis: successful; known warnings are documented by the source and no lint errors remain.
 - APK signature verification: Android APK Signature Scheme v2, RSA 3072-bit distribution key.
-- Unit tests: 11 passed (5 safety-policy tests and 6 preview-journal tests).
+- Unit tests: 14 passed (5 safety-policy, 6 preview-journal and 3 bounded-operation tests).
 - Release notification-pairing instrumentation test: passed on the RG477M.
 - Embedded-ADB live harness: passed in both debug and signed release builds on the RG477M, including five-second rollback, Keep persistence, exact baseline restoration and recovery after killing the main helper process. The final signed-release run completed in 22.872 seconds.
+- A clean disconnect followed by **Connect & enable controls** started helper protocol version 2 and returned to the connected Display page within six seconds; the same vendor stream remained indefinitely busy in 0.1.0-alpha.
+- Connection-page controls and navigation labels were visually verified at Android font scales 1.15 and 1.5, then the device's original 1.15 setting was restored.
 
 ## Hardware observations
 

@@ -17,7 +17,7 @@ public class NotificationPairingTest {
         Intent intent=new Intent(c,PairReceiver.class);Bundle results=new Bundle();results.putCharSequence("pairCode",code);
         RemoteInput.addResultsToIntent(new RemoteInput[]{new RemoteInput.Builder("pairCode").setLabel("code").build()},intent,results);
         c.sendBroadcast(intent);
-        end=System.currentTimeMillis()+18000;
+        end=System.currentTimeMillis()+30000;
         while(System.currentTimeMillis()<end&&!prefs.getBoolean("paired",false))Thread.sleep(100);
         assertTrue(s.message,prefs.getBoolean("paired",false));
     }

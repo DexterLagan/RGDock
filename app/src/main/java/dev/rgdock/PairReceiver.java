@@ -8,7 +8,7 @@ public final class PairReceiver extends BroadcastReceiver {
         Bundle results=RemoteInput.getResultsFromIntent(intent);if(results==null)return;
         String code=String.valueOf(results.getCharSequence("pairCode","")).trim();
         PendingResult pending=goAsync();Session s=Session.get(c);
-        s.jobs.execute(()->{
+        s.pairJobs.execute(()->{
             try{
                 var p=c.getSharedPreferences("connection",0);
                 int port=p.getInt("pairPort",0);long age=System.currentTimeMillis()-p.getLong("pairPortSeen",0);

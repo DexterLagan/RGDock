@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.1.1-alpha — 2026-11-27
+
+### Fixed
+
+- Pairing can no longer leave the app spinning indefinitely when a vendor ADB socket closes without reporting completion.
+- When a pairing stream times out after Android has already saved the key, RG Dock verifies the authorization against the discovered connection port and treats it as successful.
+- Helper startup now has a bounded wait and verifies the independently started helper instead of relying on shell-stream EOF.
+- Notification pairing runs separately from display actions, while duplicate pairing attempts fail quickly with useful guidance.
+- The UI action lock is released after pairing failures and timeouts.
+
+### Changed
+
+- The Connection page now shows a prominent **Connected and ready** state and hides pairing controls while the helper is active.
+- Navigation, action buttons, form fields and resolution presets now grow with Android's font scale instead of clipping labels at medium or large text sizes.
+
 ## 0.1.0-alpha — 2026-11-27
 
 First public alpha for the Anbernic RG477M running stock V1.32 firmware.

@@ -12,7 +12,7 @@
 > [!CAUTION]
 > **Use RG Dock at your own risk.** It changes low-level display state through Android's authorized shell interface. Incorrect settings, firmware differences, OS failures, or unsupported hardware can cause an unusable picture, data loss, instability, or device damage. The author and contributors provide no warranty and accept no responsibility or liability for damage to a handheld, display, accessory, data, or other property. Keep the device charged, test every mode, and understand the recovery methods before use.
 
-![RG Dock first-launch guide](docs/first-launch.png)
+![RG Dock connected Display page with resolution presets](docs/main-screen.png)
 
 ## Why RG Dock?
 
@@ -21,6 +21,7 @@ Stock firmware mirrors Android using the handheld's 1280×960 rendering size eve
 ## Features
 
 - First-launch setup popup and a setup guide available from Connection.
+- Bounded pairing and helper-start operations that recover from vendor ADB streams which fail to report completion.
 - Presets: 1280×960, 1280×720, 1600×900, 1920×1080, 1920×1200, 2560×1440, 2560×1600, 3200×1800, 3840×2160.
 - Manual logical rendering dimensions (480–3840 per side, up to 3840×2160 total pixels, aspect ratio 2:5 through 5:2).
 - Five-second preview with Keep and Revert. The previous override is preserved, including a pre-existing custom size.
@@ -54,7 +55,7 @@ The app lists physical output modes reported by Android. **4K60 is only a suppor
 
 ## Download and install
 
-Download `RG-Dock-0.1.0-alpha.apk` from the [GitHub Releases page](https://github.com/DexterLagan/RGDock/releases). On the RG477M, allow installation from the app you used to open the APK, then launch **RG Dock**.
+Download the latest release APK from the [GitHub Releases page](https://github.com/DexterLagan/RGDock/releases). On the RG477M, allow installation from the app you used to open the APK, then launch **RG Dock**.
 
 Android may warn that this is an unknown app because the APK is distributed directly rather than through Google Play. Verify the SHA-256 value shown in the release notes before installing.
 

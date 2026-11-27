@@ -4,6 +4,7 @@ import android.content.Context;
 import android.os.Build;
 import io.github.muntashirakon.adb.AbsAdbConnectionManager;
 import io.github.muntashirakon.adb.AdbStream;
+import io.github.muntashirakon.adb.PairingConnectionCtx;
 import org.bouncycastle.asn1.x500.X500Name;
 import org.bouncycastle.cert.jcajce.JcaX509v3CertificateBuilder;
 import org.bouncycastle.cert.jcajce.JcaX509CertificateConverter;
@@ -46,13 +47,21 @@ final class EmbeddedAdb extends AbsAdbConnectionManager {
     }
     void pairLocal(int port,String code) throws Exception {
         if(port<1||port>65535||!code.matches("[0-9]{6}"))throw new IllegalArgumentException("Enter the pairing port and six-digit code");
-        pair("127.0.0.1",port,code);
+        PairingConnectionCtx pairing=new PairingConnectionCtx("127.0.0.1",port,code.getBytes(StandardCharsets.UTF_8),key,cert,getDeviceName());
+        try {
+            TimedOperation.run("Pairing",12,TimeUnit.SECONDS,pairing::start,()->safeClose(pairing));
+        } finally { safeClose(pairing); }
     }
     void startHelper(Context context,Bridge bridge) throws Exception {
         if(!isConnected())throw new IOException("Connect to local ADB first");
         try(AdbStream stream=openStream("shell:"+bridge.startCommand(context))){
-            try(InputStream in=stream.openInputStream()){byte[] b=new byte[512];while(in.read(b)!=-1){} }
-            catch(IOException detached) { /* libadb signals a closed detached shell as IOException; verify the helper below. */ }
+            try {
+                TimedOperation.run("Helper startup",3,TimeUnit.SECONDS,()->{
+                    try(InputStream in=stream.openInputStream()){byte[] b=new byte[512];while(in.read(b)!=-1){} }
+                },()->safeClose(stream));
+            } catch(Exception detachedOrTimedOut) {
+                // Detached shells may never report EOF on some vendor ADB builds. Bridge verification below is authoritative.
+            }
         }
         Exception last=null;
         for(int i=0;i<25;i++){
@@ -61,4 +70,5 @@ final class EmbeddedAdb extends AbsAdbConnectionManager {
         }
         throw new IOException("Display helper did not start. Reconnect Wireless debugging, then retry.",last);
     }
+    private static void safeClose(AutoCloseable closeable){try{closeable.close();}catch(Throwable ignored){}}
 }
