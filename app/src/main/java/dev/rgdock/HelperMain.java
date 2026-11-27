@@ -130,8 +130,8 @@ public final class HelperMain {
                     // Hold the same cross-process lock for apply + deadline update.
                     preview.locked(() -> {
                         Shell.size(target);
-                        String actual=SafetyPolicy.overrideFrom(Shell.run("wm","size"));
-                        if(!actual.equals(target))throw new IllegalStateException("Firmware did not apply the requested rendering size");
+                        String reported=Shell.run("wm","size");
+                        if(!SafetyPolicy.applied(target,reported))throw new IllegalStateException("Firmware did not apply the requested rendering size");
                         state.put("deadline",SystemClock.elapsedRealtime()+SafetyPolicy.PREVIEW_MS); preview.write(state); return null;
                     });
                 } catch(Exception e) { preview.revert(); throw e; }

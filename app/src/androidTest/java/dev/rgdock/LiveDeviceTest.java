@@ -21,7 +21,13 @@ public class LiveDeviceTest {
         s.connect(Integer.parseInt(port));assertTrue(s.status.getBoolean("ok"));
         Bridge bridge=s.bridge;
         String baseline=SafetyPolicy.overrideFrom(shell("wm size"));
-        JSONObject preview=bridge.request(new JSONObject().put("op","preview").put("width",1280).put("height",720));
+        JSONObject preview=bridge.request(new JSONObject().put("op","preview").put("width",1280).put("height",960));
+        String stockReport=shell("wm size");
+        assertEquals("1280x960",SafetyPolicy.effectiveFrom(stockReport));
+        assertEquals("Firmware canonicalizes a physical-size override as reset","reset",SafetyPolicy.overrideFrom(stockReport));
+        Thread.sleep(5600);
+        assertEquals("Unconfirmed stock-size preview must restore baseline",baseline,SafetyPolicy.overrideFrom(shell("wm size")));
+        preview=bridge.request(new JSONObject().put("op","preview").put("width",1280).put("height",720));
         assertEquals("1280x720",SafetyPolicy.overrideFrom(shell("wm size")));
         Thread.sleep(5600);
         assertEquals("Unconfirmed preview must restore baseline",baseline,SafetyPolicy.overrideFrom(shell("wm size")));

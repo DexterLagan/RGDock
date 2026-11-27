@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.3-alpha — 2026-11-27
+
+### Fixed
+
+- The 1280×960 preset and manual 1280×960 entry no longer fail when stock V1.32 canonicalizes an override equal to the physical panel size as “no override.”
+- Preview verification now compares the effective rendering size for explicit dimensions while still requiring the override to be cleared for the dedicated stock Reset action.
+
 ## 0.1.2-alpha — 2026-11-27
 
 ### Fixed

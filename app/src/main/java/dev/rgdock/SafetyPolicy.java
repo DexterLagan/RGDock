@@ -28,6 +28,10 @@ public final class SafetyPolicy {
         if (!m.find()) throw new IllegalArgumentException("Cannot read current Android resolution.");
         return m.group(1);
     }
+    public static boolean applied(String requested, String output) {
+        validateOverride(requested);
+        return requested.equals("reset") ? overrideFrom(output).equals("reset") : effectiveFrom(output).equals(requested);
+    }
     public static boolean expired(long now, long deadline) { return now >= deadline; }
     public static void validateOverride(String value) {
         if (value.equals("reset")) return;
