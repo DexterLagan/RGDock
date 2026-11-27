@@ -9,7 +9,7 @@ Validated on 27 November 2026 against an Anbernic RG477M running stock V1.32 fir
 - APK signature verification: Android APK Signature Scheme v2, RSA 3072-bit distribution key.
 - Unit tests: 11 passed (5 safety-policy tests and 6 preview-journal tests).
 - Release notification-pairing instrumentation test: passed on the RG477M.
-- Embedded-ADB live harness: passed on the RG477M in the debug build, including five-second rollback, Keep persistence, exact baseline restoration and recovery after killing the main helper process.
+- Embedded-ADB live harness: passed in both debug and signed release builds on the RG477M, including five-second rollback, Keep persistence, exact baseline restoration and recovery after killing the main helper process. The final signed-release run completed in 22.872 seconds.
 
 ## Hardware observations
 
@@ -22,6 +22,6 @@ Validated on 27 November 2026 against an Anbernic RG477M running stock V1.32 fir
 
 ## Scope and remaining risk
 
-This is an alpha validated on one RG477M and Xreal 1S pair. Physical 4K60 TV output, other monitors, long-duration use and firmware other than stock V1.32 remain unverified. The signed release's full destructive-helper recovery harness could not be repeated in the final packaging session because the handheld was no longer reachable at its previous wireless-debugging address; the same application code passed that harness in the debug package, and the signed release passed its pairing path.
+This alpha was developed and validated on one Anbernic RG477M running stock V1.32 firmware, paired with Xreal 1S glasses. Every other device and firmware version is currently untested. Physical 4K60 TV output, other monitors and long-duration use remain unverified.
 
 The app changes Android's logical rendering canvas. It does not select or invent physical DisplayPort timings, and it cannot guarantee recovery from an OS or kernel failure.

@@ -7,7 +7,7 @@
 **A safer external-display companion for the Anbernic RG477M.** Choose a larger Android rendering canvas, preview it with automatic rollback, and darken the handheld panel while keeping USB-C video active. No root, PC, or separate Shizuku installation is required after setup.
 
 > [!IMPORTANT]
-> Version 0.1.0-alpha targets **stock V1.32 firmware on the RG477M (Android 14)**. It is an early hardware-specific release; read [Compatibility and limitations](#compatibility-and-limitations) before installing.
+> RG Dock was developed and tested only on an **Anbernic RG477M running stock V1.32 firmware (Android 14)**. Every other device and firmware version is currently untested. This is an early hardware-specific release; read [Compatibility and limitations](#compatibility-and-limitations) before installing.
 
 > [!CAUTION]
 > **Use RG Dock at your own risk.** It changes low-level display state through Android's authorized shell interface. Incorrect settings, firmware differences, OS failures, or unsupported hardware can cause an unusable picture, data loss, instability, or device damage. The author and contributors provide no warranty and accept no responsibility or liability for damage to a handheld, display, accessory, data, or other property. Keep the device charged, test every mode, and understand the recovery methods before use.
